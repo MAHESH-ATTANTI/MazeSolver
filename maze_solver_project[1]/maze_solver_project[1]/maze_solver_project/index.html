@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Maze Solver</title>
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        .maze-card {
+            background: #fff;
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(60, 60, 120, 0.18);
+            padding: 32px 40px 32px 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 420px;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 2.2rem;
+            color: #2d3a4a;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+        button {
+            background: linear-gradient(90deg, #4f8cff 0%, #2355d8 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 24px;
+            box-shadow: 0 2px 8px rgba(79, 140, 255, 0.12);
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:hover {
+            background: linear-gradient(90deg, #2355d8 0%, #4f8cff 100%);
+            transform: translateY(-2px) scale(1.04);
+        }
+        #mazeContainer {
+            display: inline-block;
+            background: #f7fafd;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(60, 60, 120, 0.08);
+            padding: 18px 18px 0 18px;
+            margin-bottom: 0;
+        }
+        .cell {
+            width: 32px;
+            height: 32px;
+            display: inline-block;
+            border: 1.5px solid #d0d7e2;
+            margin: 1px;
+            border-radius: 7px;
+            box-sizing: border-box;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .wall {
+            background: linear-gradient(135deg, #23272f 0%, #434a54 100%);
+            box-shadow: 0 1px 4px rgba(30,30,30,0.18);
+        }
+        .start {
+            background: linear-gradient(135deg, #4f8cff 0%, #2355d8 100%);
+            box-shadow: 0 0 8px #4f8cff99;
+        }
+        .end {
+            background: linear-gradient(135deg, #ff4f4f 0%, #d82323 100%);
+            box-shadow: 0 0 8px #ff4f4f99;
+        }
+        .path {
+            background: linear-gradient(135deg, #a8ff78 0%, #78ffd6 100%);
+            box-shadow: 0 0 6px #78ffd699;
+        }
+    </style>
+</head>
+<body>
+    <div class="maze-card">
+        <h1>Maze Solver (C++ in XAMPP)</h1>
+        <button onclick="solveMaze()">Solve Maze</button>
+        <div id="mazeContainer"></div>
+    </div>
+
+    <script>
+        const ROWS = 10, COLS = 10;
+        let maze = [];
+        let start = [0, 0], end = [ROWS - 1, COLS - 1];
+
+        function generateMaze() {
+            const container = document.getElementById("mazeContainer");
+            container.innerHTML = "";
+            maze = [];
+
+            for (let r = 0; r < ROWS; r++) {
+                let row = [];
+                for (let c = 0; c < COLS; c++) {
+                    let div = document.createElement("div");
+                    div.className = "cell";
+                    if (Math.random() < 0.2 && !(r === 0 && c === 0) && !(r === ROWS - 1 && c === COLS - 1)) {
+                        div.classList.add("wall");
+                        row.push(1);
+                    } else {
+                        row.push(0);
+                    }
+                    container.appendChild(div);
+                }
+                maze.push(row);
+                container.appendChild(document.createElement("br"));
+            }
+
+            getCell(start[0], start[1]).classList.add("start");
+            getCell(end[0], end[1]).classList.add("end");
+        }
+
+        function getCell(r, c) {
+            return document.getElementById("mazeContainer").children[r * (COLS + 1) + c];
+        }
+
+        async function solveMaze() {
+            const response = await fetch("solve.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ maze })
+            });
+
+            const result = await response.json();
+            if (result.path) {
+                for (const [r, c] of result.path) {
+                    const cell = getCell(r, c);
+                    if (!cell.classList.contains("start") && !cell.classList.contains("end")) {
+                        cell.classList.add("path");
+                    }
+                }
+            } else {
+                alert("Error: " + result.error);
+            }
+        }
+
+        generateMaze();
+    </script>
+</body>
+</html>
